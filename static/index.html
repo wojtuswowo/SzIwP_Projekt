@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="pl" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Streszczacz AI – streszczaj teksty, pliki i strony</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✦</text></svg>">
+  <link rel="stylesheet" href="/static/app.css">
+  <script>
+    // motyw ustawiamy przed renderem, żeby nie migało
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "dark";
+  </script>
+</head>
+<body>
+<div class="bg-glow" aria-hidden="true"></div>
+
+<header class="topbar">
+  <a class="brand" href="/">
+    <span class="brand-mark">✦</span>
+    <span>Streszczacz<b>AI</b></span>
+  </a>
+  <nav class="top-actions">
+    <button class="icon-btn" id="btn-history" title="Historia">
+      <svg viewBox="0 0 24 24"><path d="M12 8v4l3 2M3.05 11a9 9 0 1 1 .5 4M3 4v5h5"/></svg>
+      <span class="label">Historia</span>
+    </button>
+    <button class="icon-btn" id="btn-theme" title="Zmień motyw">
+      <svg viewBox="0 0 24 24" class="i-moon"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      <svg viewBox="0 0 24 24" class="i-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+    </button>
+    <button class="icon-btn" id="btn-settings" title="Ustawienia">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+    </button>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="hero-text">
+    <span class="pill-badge"><span class="dot"></span> Napędzane przez Gemini</span>
+    <h1>Przeczytaj mniej.<br><span class="grad">Zrozum więcej.</span></h1>
+    <p>Wklej tekst, wrzuć plik albo podaj link. AI zrobi streszczenie, notatkę do nauki, fiszki lub quiz –
+      a potem odpowie na Twoje pytania o dokument.</p>
+    <ul class="formats">
+      <li>PDF</li><li>Word</li><li>PowerPoint</li><li>EPUB</li><li>TXT / MD</li><li>Zdjęcia</li><li>Audio</li><li>Wideo</li><li>Strony WWW</li>
+    </ul>
+  </div>
+  <div class="hero-art"><img src="/static/header.webp" alt=""></div>
+</section>
+
+<main class="workspace">
+  <!-- ======================= LEWA KOLUMNA ======================= -->
+  <section class="col-input">
+    <div class="card">
+      <div class="card-head">
+        <h2><span class="step">1</span> Źródło</h2>
+        <div class="tabs" role="tablist">
+          <button class="tab active" data-tab="text" role="tab">Tekst</button>
+          <button class="tab" data-tab="files" role="tab">Pliki <span class="tab-count" id="files-count" hidden></span></button>
+          <button class="tab" data-tab="url" role="tab">Link</button>
+        </div>
+      </div>
+
+      <div class="tab-panel active" data-panel="text">
+        <textarea id="input-text" placeholder="Wklej tutaj artykuł, notatki z zajęć, raport, maila…"></textarea>
+        <div class="under-row">
+          <span id="text-stats" class="muted">0 słów</span>
+          <span class="row-gap">
+            <button class="link-btn" id="btn-sample">Wstaw przykład</button>
+            <button class="link-btn" id="btn-clear">Wyczyść</button>
+          </span>
+        </div>
+      </div>
+
+      <div class="tab-panel" data-panel="files">
+        <label class="dropzone" id="dropzone">
+          <input type="file" id="file-input" multiple hidden>
+          <div class="dz-icon">
+            <svg viewBox="0 0 24 24"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+          </div>
+          <strong>Przeciągnij pliki tutaj</strong>
+          <span class="muted">albo kliknij, żeby wybrać · do <span id="max-files">10</span> plików, max <span id="max-mb">25</span> MB każdy</span>
+          <span class="muted small">PDF, DOCX, PPTX, EPUB, TXT, MD, HTML, JPG/PNG, MP3/WAV/M4A, MP4…</span>
+        </label>
+        <ul class="file-list" id="file-list"></ul>
+        <p class="hint">💡 Skany PDF, zdjęcia notatek, nagrania wykładów i filmy AI najpierw odczytuje / transkrybuje. Kilka plików = jedno wspólne streszczenie.</p>
+      </div>
+
+      <div class="tab-panel" data-panel="url">
+        <div class="url-box">
+          <svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>
+          <input id="input-url" type="url" placeholder="https://przyklad.pl/artykul">
+        </div>
+        <p class="hint">Artykuł, wpis na blogu, Wikipedia, dokument PDF w sieci… Strony wymagające logowania mogą nie działać.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2><span class="step">2</span> Jak streścić?</h2></div>
+
+      <div class="field">
+        <label class="field-label">Długość</label>
+        <div class="segmented" id="opt-length"></div>
+      </div>
+
+      <div class="field">
+        <label class="field-label">Styl</label>
+        <div class="style-grid" id="opt-style"></div>
+      </div>
+
+      <div class="field two">
+        <div>
+          <label class="field-label" for="opt-language">Język</label>
+          <select id="opt-language"></select>
+        </div>
+        <div>
+          <label class="field-label" for="opt-focus">Skup się na <span class="muted">(opcjonalnie)</span></label>
+          <input id="opt-focus" type="text" placeholder="np. wnioski, liczby, metodologia">
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label">Dodatkowo wygeneruj</label>
+        <div class="chips" id="opt-extras">
+          <label class="chip"><input type="checkbox" value="keywords"><span>🏷️ Słowa kluczowe</span></label>
+          <label class="chip"><input type="checkbox" value="quiz"><span>❓ Quiz</span></label>
+          <label class="chip"><input type="checkbox" value="flashcards"><span>🃏 Fiszki</span></label>
+          <label class="chip"><input type="checkbox" value="actions"><span>✅ Do zrobienia</span></label>
+        </div>
+      </div>
+
+      <button class="btn-primary" id="btn-summarize">
+        <span class="btn-label">✦ Streść</span>
+        <kbd>Ctrl ⏎</kbd>
+      </button>
+    </div>
+  </section>
+
+  <!-- ======================= PRAWA KOLUMNA ======================= -->
+  <section class="col-output">
+    <div class="card result-card" id="result-card">
+      <div class="empty-state" id="empty-state">
+        <div class="empty-orb">✦</div>
+        <h3>Tu pojawi się streszczenie</h3>
+        <p class="muted">Dodaj źródło po lewej i kliknij <b>Streść</b>. Wynik zobaczysz na żywo, słowo po słowie.</p>
+        <div class="feature-row">
+          <div><b>⚡ Streaming</b><span>wynik od razu</span></div>
+          <div><b>📚 Długie teksty</b><span>nawet całe książki</span></div>
+          <div><b>💬 Czat</b><span>pytaj o dokument</span></div>
+        </div>
+      </div>
+
+      <div class="result" id="result" hidden>
+        <div class="result-head">
+          <div class="result-title">
+            <span class="eyebrow" id="result-eyebrow">Streszczenie</span>
+            <h2 id="result-title">—</h2>
+            <div class="source-tags" id="source-tags"></div>
+          </div>
+          <div class="result-actions">
+            <button class="ghost-btn" id="btn-copy" title="Kopiuj">
+              <svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span>Kopiuj</span>
+            </button>
+            <div class="menu-wrap">
+              <button class="ghost-btn" id="btn-download" title="Pobierz">
+                <svg viewBox="0 0 24 24"><path d="M12 4v12m0 0-4-4m4 4 4-4M4 20h16"/></svg>
+                <span>Pobierz</span>
+              </button>
+              <div class="menu" id="download-menu" hidden>
+                <button data-fmt="md">Markdown (.md)</button>
+                <button data-fmt="txt">Tekst (.txt)</button>
+                <button data-fmt="html">Strona (.html)</button>
+                <button data-fmt="print">Drukuj / PDF</button>
+              </div>
+            </div>
+            <button class="ghost-btn" id="btn-regen" title="Wygeneruj ponownie">
+              <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.6-6.4M21 4v5h-5"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="progress" id="progress" hidden>
+          <div class="progress-bar"><span id="progress-fill"></span></div>
+          <span class="progress-text" id="progress-text">Start…</span>
+        </div>
+
+        <div class="stats" id="stats" hidden></div>
+
+        <article class="markdown" id="summary"></article>
+
+        <details class="source-preview" id="source-preview" hidden>
+          <summary>Pokaż tekst źródłowy</summary>
+          <pre id="source-text"></pre>
+        </details>
+      </div>
+    </div>
+
+    <div class="card chat-card" id="chat-card" hidden>
+      <div class="card-head">
+        <h2><span class="step">💬</span> Zapytaj o dokument</h2>
+        <button class="link-btn" id="btn-chat-clear">Wyczyść rozmowę</button>
+      </div>
+      <div class="chat-log" id="chat-log"></div>
+      <div class="suggestions" id="suggestions">
+        <button>Jaka jest główna teza?</button>
+        <button>Wyjaśnij najtrudniejsze pojęcie</button>
+        <button>Jakie są mocne i słabe strony argumentacji?</button>
+        <button>Podaj 3 cytaty, które warto zapamiętać</button>
+      </div>
+      <form class="chat-form" id="chat-form">
+        <input id="chat-input" type="text" placeholder="Zadaj pytanie o treść…" autocomplete="off">
+        <button class="send-btn" type="submit" title="Wyślij">
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <span>Streszczacz AI · model <code id="model-name">gemini</code></span>
+  <span class="muted">AI może się mylić – przy ważnych sprawach zajrzyj do oryginału.</span>
+</footer>
+
+<!-- ======================= HISTORIA ======================= -->
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <div class="drawer-head">
+    <h2>Historia</h2>
+    <button class="icon-btn" id="btn-drawer-close" title="Zamknij">✕</button>
+  </div>
+  <input class="drawer-search" id="history-search" type="search" placeholder="Szukaj w historii…">
+  <ul class="history-list" id="history-list"></ul>
+  <button class="link-btn danger" id="btn-history-clear">Usuń całą historię</button>
+</aside>
+<div class="scrim" id="scrim" hidden></div>
+
+<!-- ======================= USTAWIENIA ======================= -->
+<dialog class="modal" id="settings">
+  <form method="dialog">
+    <h2>Ustawienia</h2>
+    <p class="muted" id="key-status"></p>
+    <label class="field-label" for="api-key">Klucz API Gemini</label>
+    <input id="api-key" type="password" placeholder="AIza…" autocomplete="off">
+    <p class="hint">Darmowy klucz: <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>.
+      Klucz zostaje tylko w Twojej przeglądarce i jest wysyłany do lokalnego serwera aplikacji.</p>
+    <div class="modal-actions">
+      <button class="link-btn" value="cancel">Anuluj</button>
+      <button class="btn-primary small" id="btn-save-key" value="save">Zapisz</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

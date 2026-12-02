@@ -1,0 +1,58 @@
+# --- Sekrety -------------------------------------------------------------
+# Plik z kluczem API – NIGDY nie commituj. Wzór jest w .env.example.
+.env
+.env.*
+!.env.example
+
+# --- Python --------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Środowiska wirtualne
+.venv/
+venv/
+env/
+ENV/
+
+# Paczkowanie / build
+build/
+dist/
+*.egg-info/
+.eggs/
+pip-wheel-metadata/
+
+# Testy, typowanie, linting
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+.mypy_cache/
+.ruff_cache/
+.pyre/
+.ipynb_checkpoints/
+
+# Streamlit (stara wersja app.py)
+.streamlit/secrets.toml
+
+# --- IDE / edytory -------------------------------------------------------
+.idea/
+.vscode/
+*.swp
+*~
+
+# --- System --------------------------------------------------------------
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+.DS_Store
+
+# --- Logi i pliki tymczasowe ---------------------------------------------
+*.log
+*.tmp
+uploads/
+tmp/
